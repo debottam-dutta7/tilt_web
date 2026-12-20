@@ -1,6 +1,431 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1.0" name="viewport"/><title>TILT: Model-Intrinsic Reward Alignment for Compositional Diffusion</title><link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&amp;display=swap" rel="stylesheet"/><link href="static/css/index.css?v=20260929c" rel="stylesheet"/><style>.container{width:100%;box-sizing:border-box;max-width:1400px;margin:0 auto}.hero .container{text-align:center}</style></head><body><main>
-<section class="hero"><div class="container"><h1 class="title"><span class="tilt">TILT</span>: Model-Intrinsic Reward Alignment<br/>for Compositional Diffusion</h1><p class="subtitle-meta">Debottam Dutta, Jianchong Chen, Jaehoon Hahm, Romit Roy Choudhury</p><p class="subtitle-meta">Under Review</p><div class="links-row"><span aria-disabled="true" class="action-button disabled">Paper · Coming Soon</span><span aria-disabled="true" class="action-button disabled">Code (coming soon)</span></div></div></section>
-<section class="section abstract-section"><div class="container"><h2 class="title">Abstract</h2><div class="abstract"><p>Diffusion models often struggle with compositional prompts, producing samples in which some concepts dominate while others are missing or weakly represented. TILT is a training-free framework that poses eventual pure-mode sampling as a reward for intermediate-time alignment. The reward is intrinsic to the model, yields a tractable target under a variational approximation, and can be applied across modalities. Experiments on vision and audio benchmarks show improved compositional alignment while preserving sample quality compared with prior baselines.</p></div></div></section>
-<section class="section concepts-section"><div class="container"><div class="concept-grid"><article class="concept-card"><h2>Main Question</h2><p>How should intermediate generation be steered so that the denoised samples at t=0 are drawn from the pure modes?</p></article><article class="concept-card"><h2>Pure Modes</h2><p>A pure mode is a region of the final clean-sample distribution that represents the full composition. Its samples express the requested concepts together, without one dominating or disappearing.</p></article><article class="concept-card"><h2>Model-Intrinsic Reward</h2><p>TILT rewards intermediate states that lead to pure modes at the final sample. The reward comes from the diffusion model itself, contrasting joint and constituent conditions without an external reward model.</p></article></div><div class="tldr"><b>TL;DR:</b> Instead of heuristically correcting intermediate diffusion states, TILT treats landing in a <em>pure compositional mode</em> at the final sample as a model-intrinsic reward and derives test-time guidance toward that target.</div></div></section>
-<section class="section showcase-section"><div class="container"><div class="showcase-grid"><article class="showcase-panel image-panel"><h2 class="title">Text-to-Image</h2><p class="showcase-lead">Qualitative comparisons across compositional prompts.</p><div class="prompt-block"><p class="prompt"><b>Prompt:</b> a green school bus and a red bag</p><div class="qual-grid"><div class="qual-cell"><div class="method-label">SDXL</div><img alt="SDXL: a green school bus and a red bag" src="assets/qualitative/compbench_bus_sdxl.jpg"/></div><div class="qual-cell"><div class="method-label">CFG++</div><img alt="CFG++: a green school bus and a red bag" src="assets/qualitative/compbench_bus_sdxlcfgpp.jpg"/></div><div class="qual-cell"><div class="method-label">CO3</div><img alt="CO3: a green school bus and a red bag" src="assets/qualitative/compbench_bus_co3.jpg"/></div><div class="qual-cell"><div class="method-label">DoS</div><img alt="DoS: a green school bus and a red bag" src="assets/qualitative/compbench_bus_dos.jpg"/></div><div class="qual-cell"><div class="method-label">SuperDiff</div><img alt="SuperDiff: a green school bus and a red bag" src="assets/qualitative/compbench_bus_superdiff.jpg"/></div><div class="qual-cell"><div class="method-label">R2F</div><img alt="R2F: a green school bus and a red bag" src="assets/qualitative/compbench_bus_r2f.jpg"/></div><div class="qual-cell"><div class="method-label ours">TILT (Ours)</div><img alt="TILT (Ours): a green school bus and a red bag" src="assets/qualitative/compbench_bus_ours.jpg"/></div></div></div><div class="prompt-block"><p class="prompt"><b>Prompt:</b> The soft yellow duckling swam next to the sleek black swan.</p><div class="qual-grid"><div class="qual-cell"><div class="method-label">SDXL</div><img alt="SDXL: The soft yellow duckling swam next to the sleek black swan." src="assets/qualitative/compbench_duck_sdxl.jpg"/></div><div class="qual-cell"><div class="method-label">CFG++</div><img alt="CFG++: The soft yellow duckling swam next to the sleek black swan." src="assets/qualitative/compbench_duck_sdxlcfgpp.jpg"/></div><div class="qual-cell"><div class="method-label">CO3</div><img alt="CO3: The soft yellow duckling swam next to the sleek black swan." src="assets/qualitative/compbench_duck_co3.jpg"/></div><div class="qual-cell"><div class="method-label">DoS</div><img alt="DoS: The soft yellow duckling swam next to the sleek black swan." src="assets/qualitative/compbench_duck_dos.jpg"/></div><div class="qual-cell"><div class="method-label">SuperDiff</div><img alt="SuperDiff: The soft yellow duckling swam next to the sleek black swan." src="assets/qualitative/compbench_duck_superdiff.jpg"/></div><div class="qual-cell"><div class="method-label">R2F</div><img alt="R2F: The soft yellow duckling swam next to the sleek black swan." src="assets/qualitative/compbench_duck_r2f.jpg"/></div><div class="qual-cell"><div class="method-label ours">TILT (Ours)</div><img alt="TILT (Ours): The soft yellow duckling swam next to the sleek black swan." src="assets/qualitative/compbench_duck_ours.jpg"/></div></div></div><div class="prompt-block"><p class="prompt"><b>Prompt:</b> a metallic jewelry and a wooden spoon</p><div class="qual-grid"><div class="qual-cell"><div class="method-label">SDXL</div><img alt="SDXL: a metallic jewelry and a wooden spoon" src="assets/qualitative/compbench_spoon_sdxl.jpg"/></div><div class="qual-cell"><div class="method-label">CFG++</div><img alt="CFG++: a metallic jewelry and a wooden spoon" src="assets/qualitative/compbench_spoon_sdxlcfgpp.jpg"/></div><div class="qual-cell"><div class="method-label">CO3</div><img alt="CO3: a metallic jewelry and a wooden spoon" src="assets/qualitative/compbench_spoon_co3.jpg"/></div><div class="qual-cell"><div class="method-label">DoS</div><img alt="DoS: a metallic jewelry and a wooden spoon" src="assets/qualitative/compbench_spoon_dos.jpg"/></div><div class="qual-cell"><div class="method-label">SuperDiff</div><img alt="SuperDiff: a metallic jewelry and a wooden spoon" src="assets/qualitative/compbench_spoon_superdiff.jpg"/></div><div class="qual-cell"><div class="method-label">R2F</div><img alt="R2F: a metallic jewelry and a wooden spoon" src="assets/qualitative/compbench_spoon_r2f.jpg"/></div><div class="qual-cell"><div class="method-label ours">TILT (Ours)</div><img alt="TILT (Ours): a metallic jewelry and a wooden spoon" src="assets/qualitative/compbench_spoon_ours.jpg"/></div></div></div><div class="prompt-block"><p class="prompt"><b>Prompt:</b> an oval coffee table and a square end table</p><div class="qual-grid"><div class="qual-cell"><div class="method-label">SDXL</div><img alt="SDXL: an oval coffee table and a square end table" src="assets/qualitative/compbench_table_sdxl.jpg"/></div><div class="qual-cell"><div class="method-label">CFG++</div><img alt="CFG++: an oval coffee table and a square end table" src="assets/qualitative/compbench_table_sdxlcfgpp.jpg"/></div><div class="qual-cell"><div class="method-label">CO3</div><img alt="CO3: an oval coffee table and a square end table" src="assets/qualitative/compbench_table_co3.jpg"/></div><div class="qual-cell"><div class="method-label">DoS</div><img alt="DoS: an oval coffee table and a square end table" src="assets/qualitative/compbench_table_dos.jpg"/></div><div class="qual-cell"><div class="method-label">SuperDiff</div><img alt="SuperDiff: an oval coffee table and a square end table" src="assets/qualitative/compbench_table_superdiff.jpg"/></div><div class="qual-cell"><div class="method-label">R2F</div><img alt="R2F: an oval coffee table and a square end table" src="assets/qualitative/compbench_table_r2f.jpg"/></div><div class="qual-cell"><div class="method-label ours">TILT (Ours)</div><img alt="TILT (Ours): an oval coffee table and a square end table" src="assets/qualitative/compbench_table_ours.jpg"/></div></div></div><div class="prompt-block"><p class="prompt"><b>Prompt:</b> a photo of a pizza right of a banana</p><div class="qual-grid"><div class="qual-cell"><div class="method-label">SDXL</div><img alt="SDXL: a photo of a pizza right of a banana" src="assets/qualitative/geneval_pizza_sdxl.jpg"/></div><div class="qual-cell"><div class="method-label">CFG++</div><img alt="CFG++: a photo of a pizza right of a banana" src="assets/qualitative/geneval_pizza_sdxlcfgpp.jpg"/></div><div class="qual-cell"><div class="method-label">CO3</div><img alt="CO3: a photo of a pizza right of a banana" src="assets/qualitative/geneval_pizza_co3.jpg"/></div><div class="qual-cell"><div class="method-label">DoS</div><img alt="DoS: a photo of a pizza right of a banana" src="assets/qualitative/geneval_pizza_dos.jpg"/></div><div class="qual-cell"><div class="method-label">SuperDiff</div><img alt="SuperDiff: a photo of a pizza right of a banana" src="assets/qualitative/geneval_pizza_superdiff.jpg"/></div><div class="qual-cell"><div class="method-label">R2F</div><img alt="R2F: a photo of a pizza right of a banana" src="assets/qualitative/geneval_pizza_r2f.jpg"/></div><div class="qual-cell"><div class="method-label ours">TILT (Ours)</div><img alt="TILT (Ours): a photo of a pizza right of a banana" src="assets/qualitative/geneval_pizza_ours.jpg"/></div></div></div><div class="prompt-block"><p class="prompt"><b>Prompt:</b> a photo of a person and a sink</p><div class="qual-grid"><div class="qual-cell"><div class="method-label">SDXL</div><img alt="SDXL: a photo of a person and a sink" src="assets/qualitative/geneval_sink_sdxl.jpg"/></div><div class="qual-cell"><div class="method-label">CFG++</div><img alt="CFG++: a photo of a person and a sink" src="assets/qualitative/geneval_sink_sdxlcfgpp.jpg"/></div><div class="qual-cell"><div class="method-label">CO3</div><img alt="CO3: a photo of a person and a sink" src="assets/qualitative/geneval_sink_co3.jpg"/></div><div class="qual-cell"><div class="method-label">DoS</div><img alt="DoS: a photo of a person and a sink" src="assets/qualitative/geneval_sink_dos.jpg"/></div><div class="qual-cell"><div class="method-label">SuperDiff</div><img alt="SuperDiff: a photo of a person and a sink" src="assets/qualitative/geneval_sink_superdiff.jpg"/></div><div class="qual-cell"><div class="method-label">R2F</div><img alt="R2F: a photo of a person and a sink" src="assets/qualitative/geneval_sink_r2f.jpg"/></div><div class="qual-cell"><div class="method-label ours">TILT (Ours)</div><img alt="TILT (Ours): a photo of a person and a sink" src="assets/qualitative/geneval_sink_ours.jpg"/></div></div></div><div class="prompt-block"><p class="prompt"><b>Prompt:</b> a photo of a surfboard and a suitcase</p><div class="qual-grid"><div class="qual-cell"><div class="method-label">SDXL</div><img alt="SDXL: a photo of a surfboard and a suitcase" src="assets/qualitative/geneval_surf_sdxl.jpg"/></div><div class="qual-cell"><div class="method-label">CFG++</div><img alt="CFG++: a photo of a surfboard and a suitcase" src="assets/qualitative/geneval_surf_sdxlcfgpp.jpg"/></div><div class="qual-cell"><div class="method-label">CO3</div><img alt="CO3: a photo of a surfboard and a suitcase" src="assets/qualitative/geneval_surf_co3.jpg"/></div><div class="qual-cell"><div class="method-label">DoS</div><img alt="DoS: a photo of a surfboard and a suitcase" src="assets/qualitative/geneval_surf_dos.jpg"/></div><div class="qual-cell"><div class="method-label">SuperDiff</div><img alt="SuperDiff: a photo of a surfboard and a suitcase" src="assets/qualitative/geneval_surf_superdiff.jpg"/></div><div class="qual-cell"><div class="method-label">R2F</div><img alt="R2F: a photo of a surfboard and a suitcase" src="assets/qualitative/geneval_surf_r2f.jpg"/></div><div class="qual-cell"><div class="method-label ours">TILT (Ours)</div><img alt="TILT (Ours): a photo of a surfboard and a suitcase" src="assets/qualitative/geneval_surf_ours.jpg"/></div></div></div><div class="prompt-block"><p class="prompt"><b>Prompt:</b> a photo of a red train and a purple bear</p><div class="qual-grid"><div class="qual-cell"><div class="method-label">SDXL</div><img alt="SDXL: a photo of a red train and a purple bear" src="assets/qualitative/geneval_train_sdxl.jpg"/></div><div class="qual-cell"><div class="method-label">CFG++</div><img alt="CFG++: a photo of a red train and a purple bear" src="assets/qualitative/geneval_train_sdxlcfgpp.jpg"/></div><div class="qual-cell"><div class="method-label">CO3</div><img alt="CO3: a photo of a red train and a purple bear" src="assets/qualitative/geneval_train_co3.jpg"/></div><div class="qual-cell"><div class="method-label">DoS</div><img alt="DoS: a photo of a red train and a purple bear" src="assets/qualitative/geneval_train_dos.jpg"/></div><div class="qual-cell"><div class="method-label">SuperDiff</div><img alt="SuperDiff: a photo of a red train and a purple bear" src="assets/qualitative/geneval_train_superdiff.jpg"/></div><div class="qual-cell"><div class="method-label">R2F</div><img alt="R2F: a photo of a red train and a purple bear" src="assets/qualitative/geneval_train_r2f.jpg"/></div><div class="qual-cell"><div class="method-label ours">TILT (Ours)</div><img alt="TILT (Ours): a photo of a red train and a purple bear" src="assets/qualitative/geneval_train_ours.jpg"/></div></div></div></article><article class="showcase-panel audio-panel"><h2 class="title">Text-to-Audio</h2><p class="showcase-lead">Listen to SCORE-CLAP and SCORE-TILT for the same prompt.</p><article class="audio-example"><h3 class="audio-prompt"><span>Prompt:</span> A series of doors sliding open as gusts of wind blows and glass clanks</h3><div class="audio-players"><div class="audio-method"><strong>SCORE-CLAP</strong><audio controls="" preload="none" src="assets/audio/audio2_clap.wav">Your browser does not support audio playback.</audio></div><div class="audio-method tilt-audio"><strong>SCORE-TILT (Ours)</strong><audio controls="" preload="none" src="assets/audio/audio2_tilt.wav">Your browser does not support audio playback.</audio></div></div><img alt="Spectrogram comparison for A series of doors sliding open as gusts of wind blows and glass clanks" class="audio-spectrogram" loading="lazy" src="assets/audio/audio2_spec.png"/></article><article class="audio-example"><h3 class="audio-prompt"><span>Prompt:</span> Water running softly in the background followed by several shrill beeps and a man speaking</h3><div class="audio-players"><div class="audio-method"><strong>SCORE-CLAP</strong><audio controls="" preload="none" src="assets/audio/audio4_clap.wav">Your browser does not support audio playback.</audio></div><div class="audio-method tilt-audio"><strong>SCORE-TILT (Ours)</strong><audio controls="" preload="none" src="assets/audio/audio4_tilt.wav">Your browser does not support audio playback.</audio></div></div><img alt="Spectrogram comparison for Water running softly in the background followed by several shrill beeps and a man speaking" class="audio-spectrogram" loading="lazy" src="assets/audio/audio4_spec.png"/></article><article class="audio-example"><h3 class="audio-prompt"><span>Prompt:</span> Wind noise while a water vehicle is traveling across water, and a man talks</h3><div class="audio-players"><div class="audio-method"><strong>SCORE-CLAP</strong><audio controls="" preload="none" src="assets/audio/audio5_clap.wav">Your browser does not support audio playback.</audio></div><div class="audio-method tilt-audio"><strong>SCORE-TILT (Ours)</strong><audio controls="" preload="none" src="assets/audio/audio5_tilt.wav">Your browser does not support audio playback.</audio></div></div><img alt="Spectrogram comparison for Wind noise while a water vehicle is traveling across water, and a man talks" class="audio-spectrogram" loading="lazy" src="assets/audio/audio5_spec.png"/></article><article class="audio-example"><h3 class="audio-prompt"><span>Prompt:</span> A gun firing several times followed by a revolver chamber spinning and metal clanking as a man talks and a person grunts</h3><div class="audio-players"><div class="audio-method"><strong>SCORE-CLAP</strong><audio controls="" preload="none" src="assets/audio/audio7_clap.wav">Your browser does not support audio playback.</audio></div><div class="audio-method tilt-audio"><strong>SCORE-TILT (Ours)</strong><audio controls="" preload="none" src="assets/audio/audio7_tilt.wav">Your browser does not support audio playback.</audio></div></div><img alt="Spectrogram comparison for A gun firing several times followed by a revolver chamber spinning and metal clanking as a man talks and a person grunts" class="audio-spectrogram" loading="lazy" src="assets/audio/audio7_spec.png"/></article><article class="audio-example"><h3 class="audio-prompt"><span>Prompt:</span> A man speaks as rain pitter-patters and thunder rumbles</h3><div class="audio-players"><div class="audio-method"><strong>SCORE-CLAP</strong><audio controls="" preload="none" src="assets/audio/audio8_clap.wav">Your browser does not support audio playback.</audio></div><div class="audio-method tilt-audio"><strong>SCORE-TILT (Ours)</strong><audio controls="" preload="none" src="assets/audio/audio8_tilt.wav">Your browser does not support audio playback.</audio></div></div><img alt="Spectrogram comparison for A man speaks as rain pitter-patters and thunder rumbles" class="audio-spectrogram" loading="lazy" src="assets/audio/audio8_spec.png"/></article></article></div></div></section><section class="section method-details"><div class="container"><details><summary>Method and pure-mode intuition</summary><div class="method-details-content"><div class="method-split"><div><p>Compositional diffusion models can drift toward regions where a joint prompt behaves too similarly to one constituent concept, causing concept dominance or omission. Prior correctors suppress these collisions locally at intermediate noise levels.</p><p><b>TILT instead defines the desired outcome in data space:</b> a final clean sample should lie in a pure joint mode. The resulting reward is intrinsic to the pretrained model, contrasting joint-condition likelihood against constituent-condition likelihoods.</p></div><figure><img alt="Pure-mode reward and non-commutativity intuition" class="img-full" src="assets/method/pushforward.png"/><figcaption>Intermediate correction need not commute with denoising to the final data distribution; TILT aligns generation with the eventual pure-mode objective.</figcaption></figure></div><div class="method-split reverse"><figure><img alt="Concept dominance" class="img-full" src="assets/method/concept_dominance.png"/></figure><div><p>The reward is computed from the diffusion model itself rather than an external vision-language or preference model. Under the paper's variational approximation, it becomes a contrast between the model's joint and single-concept denoising behavior.</p><p>This makes the same principle usable without training a modality-specific reward model.</p></div></div></div></details></div></section><div class="go-top"><a href="#">↑ Back to Top</a></div></main><footer class="footer"><p>TILT: Model-Intrinsic Reward Alignment for Compositional Diffusion</p></footer></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TILT: Model-Intrinsic Reward Alignment for Compositional Diffusion</title>
+<meta name="description" content="TILT is a training-free method that steers diffusion models toward pure compositional modes using a reward computed from the model itself. Works for text-to-image and text-to-audio.">
+<meta property="og:title" content="TILT: Model-Intrinsic Reward Alignment for Compositional Diffusion">
+<meta property="og:description" content="Training-free, model-intrinsic reward alignment that fixes concept dominance in diffusion models, across images and audio.">
+<meta property="og:image" content="assets/qualitative/geneval_train_ours.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="static/css/index.css?v=20261220h">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+</head>
+<body>
+
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="#top"><span>TILT</span></a>
+    <nav aria-label="Sections">
+      <a href="#motivation">Motivation</a>
+      <a href="#contributions">Contributions</a>
+      <a href="#idea">Key idea</a>
+      <a href="#theory">Why it works</a>
+      <a href="#reward">Reward</a>
+      <a href="#method">Algorithm</a>
+      <a href="#results">Results</a>
+      <a href="#examples">Qualitative</a>
+      <a href="#bib">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap">
+    <h1><span class="tilt" aria-label="TILT"><span aria-hidden="true">T</span><span aria-hidden="true">I</span><span aria-hidden="true">L</span><span aria-hidden="true">T</span></span>: Model-Intrinsic Reward Alignment<br>for Compositional Diffusion</h1>
+    <p class="authors">Debottam Dutta, Jianchong Chen, Jaehoon Hahm, Romit Roy Choudhury</p>
+    <p class="affil">University of Illinois Urbana-Champaign</p>
+    <p class="venue venue-red">ICLR 2027</p>
+    <div class="links">
+      <a class="btn" href="https://openreview.net/pdf?id=ouLvKKPNOH">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6V2zm8 1.5V8h4.5L14 3.5zM8 12h8v1.5H8V12zm0 3h8v1.5H8V15zm0 3h5v1.5H8V18z"/></svg>Paper</a>
+      <a class="btn" href="https://arxiv.org/abs/2607.21606">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v2H4V4zm0 7h16v2H4v-2zm0 7h10v2H4v-2z"/></svg>arXiv</a>
+      <span class="btn disabled" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 16.6 4 12l4.6-4.6L7.2 6 1.2 12l6 6 1.4-1.4zm6.8 0L20 12l-4.6-4.6L16.8 6l6 6-6 6-1.4-1.4z"/></svg>Code (coming soon)</span>
+      <a class="btn" href="#bib">BibTeX</a>
+    </div>
+
+
+    <p class="tldr"><b>TL;DR:</b> <b>TILT</b> (<b>T</b>est-time model-<b>I</b>ntrinsic reward a<b>L</b>ignment via <b>T</b>ilting) fixes concept dominance in diffusion models by treating samples from collision-free <em>pure modes</em> as a terminal reward.
+      The reward comes from the diffusion model itself, so TILT is training-free, needs no external reward model, and is generalizable across modalities.</p>
+
+    <details class="panel narrow" style="text-align:left">
+      <summary>Abstract</summary>
+      <div class="body">
+        <p>Consider conditional generation \(p(x \mid C=\{c_1,c_2,\dots,c_k\})\) where \(C\) is a prompt composed of multiple concepts <span class="nobr">\(c_i\).</span> Diffusion models often struggle with compositional prompts, producing samples in which some concepts dominate while others are missing or weakly represented. Prior work attributes these failures to <em>mode collision</em>, where single-concept modes of \(p(x\mid c_i)\) overlap with modes of the joint <span class="nobr">\(p(x\mid C)\).</span> To seek out collision-free modes of <span class="nobr">\(p(x\mid C)\),</span> or <em>pure modes</em>, corrector-based approaches have attempted to suppress collisions at intermediate diffusion times. However, local corrections are often heuristic and do not necessarily steer the generation to a pure mode in the final data space. Derived from a principled formulation, we present TILT (Test-time model-Intrinsic reward aLignment via Tilting), a training-free framework that poses eventual pure mode sampling as a reward for intermediate-time alignment. This reward offers valuable advantages: (1) it is intrinsic to the model, hence external reward models need not be trained by modality-specific datasets, (2) it yields a closed-form target under a variational approximation, which makes it realizable through standard diffusion sampling, and (3) it is interpretable, hence amenable to preference-based modifications.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= MOTIVATION ================= -->
+<section class="section" id="motivation">
+  <div class="wrap">
+    <span class="eyebrow">Motivation</span>
+    <h2>Mode Collision: A Major Cause of Compositional Failures in Diffusion</h2>
+    <div class="narrow" style="margin-left:0">
+      <p class="lead">Diffusion models often fail when a prompt has more than one concept. Some concepts dominate the sample, and the other concepts are missing or only weakly shown. This failure is <b>concept dominance</b>.</p>
+      <p>Prior work explains concept dominance with <b>mode collision</b>. The learned distribution of the full prompt \(p(x\mid C)\) has modes that overlap, or collide, with the modes of a single concept <span class="nobr">\(p(x\mid c_i)\).</span>
+        During inference, the denoising trajectory can arrive in one of these colliding modes. The result is a sample where one concept dominates.</p>
+      <ul class="plain">
+        <li><b class="c-overlap">Collision modes.</b> Modes of \(p(x\mid C)\) that collide with a mode of a single concept <span class="nobr">\(p(x\mid c_i)\).</span> Samples from these modes show one concept and miss the others.</li>
+        <li><b class="c-pure">Pure modes.</b> Collision-free modes of <span class="nobr">\(p(x\mid C)\),</span> which no single concept explains. Samples from these modes show all the concepts together.</li>
+      </ul>
+      <p>To avoid mode collision, we want a sampling target that puts its mass on pure modes. This target divides the joint distribution by the product of the single-concept distributions:</p>
+      \[\tilde p(x_0\mid C)\;\propto\;\frac{p_\theta(x_0\mid C)}{\prod_{i=1}^{K} p_\theta(x_0\mid c_i)}\]
+      <p>This target suppresses the regions where one \(p_\theta(x\mid c_i)\) is large: the collision modes. It keeps the regions where all the concepts support the joint in a balanced way. The target is in data space, at <span class="nobr">\(x_0\).</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTRIBUTIONS ================= -->
+<section class="section" id="contributions">
+  <div class="wrap">
+    <span class="eyebrow">Contributions</span>
+    <h2>What TILT Contributes</h2>
+    <ol class="contrib narrow" style="margin-left:0">
+      <li><b>A tractable model-intrinsic reward.</b> The reward provably optimizes the end goal: samples from pure modes. The model itself gives the reward, so TILT needs no data-trained reward model and works across modalities. The reward is also easy to interpret.</li>
+      <li><b>A reason why the reward works.</b> If TILT maximizes the reward, it maximizes the total correlation between a sample and the input conditions. Thus, the reward favors samples where the concepts are coherent together.
+        The reward also connects to the well-known diffusion classifier identity: it increases the classification score for the full prompt \(C\) and decreases the scores for the single concepts <span class="nobr">\(c_{1:k}\).</span></li>
+      <li><b>Results on images and audio.</b> The reward avoids mode collision and concept dominance. We show that the model-intrinsic reward is effective in both the image and the audio domains.
+        In our experiments, TILT performs competitively with the external CLIP and CLAP rewards.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= KEY IDEA ================= -->
+<section class="section" id="idea">
+  <div class="wrap">
+    <span class="eyebrow">Key idea</span>
+    <h2>“Pure Mode” as a Terminal Reward, Intrinsic to the Model</h2>
+    <div class="narrow" style="margin-left:0">
+      <p class="lead">Recent corrector-based methods, such as CO3 and TweedieMix, sample from pure modes with a corrector applied at every intermediate time \(t\) of denoising:</p>
+      \[p_{t,\text{corrector}}(x)\;\propto\;\frac{p_t(x\mid C)}{\prod_{i=1}^{n}p_t(x\mid c_i)}\]
+      <p>The numerator preserves the modes of <span class="nobr">\(p_t(x\mid C)\),</span> where all concepts contribute jointly. The denominator suppresses the regions that a single concept \(p_t(x\mid c_i)\) dominates.</p>
+      <p>Although insightful, this construction is heuristic. The corrector mitigates collisions in the intermediate distributions (<span class="nobr">\(t&gt;0\)),</span> whereas the collisions that cause concept dominance exist in data space (<span class="nobr">\(t=0\)).</span>
+        Noising and dividing do not commute: noising the true target \(\tilde p_0\) to an intermediate time is not the same as noising each distribution first and then dividing them.
+        As the figure below shows, the two distributions differ, and the gap grows with dimensionality. Corrector-based methods therefore steer the sampler toward the wrong target.</p>
+    </div>
+    <figure class="fig-scroll" style="margin-top:1.4rem">
+      <div class="scroll-x"><img src="assets/method/pushforward.png" alt="Left: data-space distributions and the pure-mode target. Right: at t=T/3, the noised pure-mode target and the corrector distribution diverge."></div>
+      <span class="swipe-hint">Swipe the figure sideways to see all of it.</span>
+      <figcaption><b>Left:</b> in data space (<span class="nobr">\(t=0\)),</span> the joint \(p_0(\cdot\mid C)\) (blue) shares modes with \(p_0(\cdot\mid c_1)\) (orange) and \(p_0(\cdot\mid c_2)\) (brown). The target \(\tilde p_0\) (purple) keeps only the pure modes.
+        <b>Right:</b> at <span class="nobr">\(t=T/3\),</span> dark purple is the noised target (<i>divide, then diffuse</i>). Green is the corrector (<i>diffuse, then divide</i>). The two distributions are different.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= WHY IT WORKS ================= -->
+<section class="section" id="theory">
+  <div class="wrap">
+    <span class="eyebrow">Why it works</span>
+    <h2>Pure-Mode Reward and Concept Synergy</h2>
+    <p class="lead narrow" style="margin-left:0">Proposition 1 explains why the alignment objective emphasizes pure modes, in which all concepts act in synergy. For a fixed prompt <span class="nobr">\(C\),</span> Bayes' rule gives, up to a constant independent of <span class="nobr">\(x_0\),</span></p>
+    <div class="eq-wide">\[R_w(x_0)=\underbrace{\log\frac{p_\theta(C\mid x_0)}{\prod_i p_\theta(c_i\mid x_0)}}_{\textbf{synergy}\ \iota_C(x_0)}\;+\;\underbrace{\sum_i(1-w_i)\log p_\theta(c_i\mid x_0)}_{\textbf{presence}\ \pi_w(x_0)}\;+\;\text{const}\]</div>
+    <div class="eq-stack">\[\begin{aligned}R_w(x_0)&=\underbrace{\log\frac{p_\theta(C\mid x_0)}{\prod_i p_\theta(c_i\mid x_0)}}_{\textbf{synergy}\ \iota_C(x_0)}\\&\quad+\underbrace{\sum_i(1-w_i)\log p_\theta(c_i\mid x_0)}_{\textbf{presence}\ \pi_w(x_0)}+\text{const}\end{aligned}\]</div>
+    <div class="pills">
+      <div class="pill">
+        <h3>Synergy</h3>
+        <p>\(\iota_C\) is the pointwise conditional total correlation (pcTC), the per-sample analogue of conditional total correlation. For <span class="nobr">\(K=2\),</span> it equals the pointwise mutual information between \(c_1\) and \(c_2\) given <span class="nobr">\(x_0\).</span> It is high when the model's posterior at \(x_0\) explains the concepts jointly, and vanishes when the posterior factorizes over concepts.</p>
+      </div>
+      <div class="pill">
+        <h3>Presence</h3>
+        <p>\(\pi_w\) rewards the evidence that \(x_0\) provides for each concept on its own, so synergy cannot be gained by depicting every concept only weakly.</p>
+      </div>
+    </div>
+    <p class="narrow" style="margin-left:0"><b>Pure modes.</b> Together, <span class="nobr">\(\iota_C+\pi_w=\sum_i w_i\log\frac{p_\theta(C\mid x_0)}{p_\theta(c_i\mid x_0)}\),</span> which is negative when a single concept \(c_i\) explains \(x_0\) better than the full prompt <span class="nobr">\(C\).</span> These are the collision modes, which \(p^\ast\) down-weights. The alignment problem therefore maximizes the expected pcTC plus per-concept evidence while staying close to <span class="nobr">\(p_\theta(\cdot\mid C)\).</span></p>
+    <details class="panel">
+      <summary>Population view</summary>
+      <div class="body">
+        <p>At the population level, across prompts and samples,</p>
+        \[\mathbb{E}_C\,\mathbb{E}_{x_0}\big[R_w(x_0)\big]=\mathrm{TC}(c_1;\dots;c_K\mid X_0)\;-\;\sum_i(1-w_i)\,H(c_i\mid X_0)\;+\;\text{const}.\]
+        <p>where \(\mathrm{TC}(c_1;\dots;c_K\mid X_0)=\sum_i H(c_i\mid X_0)-H(c_1,\dots,c_K\mid X_0)\) is the conditional total correlation, i.e. how strongly the concepts explaining a generated sample depend on each other, and \(H(c_i\mid X_0)\) is the uncertainty about \(c_i\) that remains after observing the sample.</p>
+        <p>The pure-mode objective thus favors high total correlation among the concepts while penalizing concepts that cannot be identified from the sample. The derivation is given in Appendix A.2 of the paper.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= INTRINSIC REWARD ================= -->
+<section class="section" id="reward">
+  <div class="wrap">
+    <span class="eyebrow">Intrinsic reward</span>
+    <h2>From Pure Modes to a Model-Intrinsic Reward</h2>
+    <p class="question">How should intermediate generation be steered so that the denoised samples at \(t=0\) are drawn from the pure modes?</p>
+    <p class="answer">We depart from correction-based approaches. TILT formulates pure-mode sampling as a <b>terminal reward</b> and derives the intermediate steering direction that maximizes it.</p>
+
+    <div class="pills" style="margin-top:1.6rem">
+      <div class="pill">
+        <h3>1. Pure Mode as an Intrinsic Reward</h3>
+        <p>Rather than defining a heuristic corrector, TILT poses pure-mode sampling as a test-time reward alignment problem at <span class="nobr">\(t=0\).</span> The reward is defined intrinsically by the pretrained model, and the KL constraint keeps the aligned distribution close to it.</p>
+        <details class="math">
+          <summary>Math details</summary>
+          <div class="body">
+            <p>The model-intrinsic reward is</p>
+            \[R_w(x_0)=\log\frac{p_\theta(x_0\mid C)}{\prod_{i=1}^{K}p_\theta(x_0\mid c_i)^{w_i}},\qquad w_i\in\mathbb{R}^+,\ \textstyle\sum_i w_i=1.\]
+            <p>and pure-mode sampling becomes the KL-regularized alignment problem</p>
+            \[p^\ast=\arg\max_{p}\ \mathbb{E}_{x_0\sim p}\big[R_w(x_0)\big]\ \ \text{s.t.}\ \ D_{\mathrm{KL}}\big(p\,\|\,p_\theta(\cdot\mid C)\big)\lt\epsilon.\]
+            <p>which admits the closed-form, reward-tilted solution</p>
+            \[p^\ast(x_0)=\tfrac{1}{Z}\,p_\theta(x_0\mid C)\,\exp\!\big(\beta R_w(x_0)\big).\]
+          </div>
+        </details>
+      </div>
+      <div class="pill">
+        <h3>2. Approximating the Intrinsic Reward</h3>
+        <p>Evaluating the reward directly requires terminal likelihoods that a diffusion model does not provide. Our key observation is that the reward is a ratio of likelihoods: under the variational approximation of the diffusion likelihood, the intractable terms cancel, and the reward reduces to a contrast of denoising errors.</p>
+        \[\hat R_w(x_0)=-\frac1K\sum_{i=1}^K w_i\big[E_C(x_0)-E_{c_i}(x_0)\big]\]
+        <p>Here \(E_c\) is the Diffusion Classifier energy, the expected denoising error of the model under condition \(c\). This is the reward evaluated at every corrected step of the algorithm.</p>
+        <details class="math">
+          <summary>Math details</summary>
+          <div class="body">
+            <p>Using the variational form of the diffusion log-likelihood,</p>
+            \[-\log p_\theta(x_0\mid c)=\int_0^T\!\gamma(t)\,\mathbb{E}_\epsilon\big[\|\epsilon-\epsilon_\theta(x_t,t\mid c)\|^2\big]dt+\text{const}.\]
+            <p>the likelihood ratio is approximated by differences of Diffusion Classifier energies:</p>
+            \[\hat R_w(x_0)=-\frac1K\sum_{i=1}^K w_i\big[E_C(x_0)-E_{c_i}(x_0)\big],\]
+            \[E_c(x_0)=\mathbb{E}_{\tau,\epsilon}\big[\gamma(\tau)\|\epsilon-\epsilon_\theta(x_\tau,\tau\mid c)\|^2\big],\quad x_\tau=\sqrt{\bar\alpha_\tau}\,x_0+\sqrt{1-\bar\alpha_\tau}\,\epsilon.\]
+            <p>The same draws \((\tau,\epsilon)\) are shared across the joint and single-concept conditions when estimating the energy differences. Maximizing the reward minimizes \(E_C\) while maximizing each <span class="nobr">\(E_{c_i}\).</span></p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ALGORITHM ================= -->
+<section class="section" id="method">
+  <div class="wrap">
+    <span class="eyebrow">TILT algorithm</span>
+    <h2>Reward-Corrected Tweedie Sampling</h2>
+
+    <div class="pipeline" aria-label="One TILT denoising step">
+      <div class="node"><span class="k">\(x_t\)</span><span class="d">noisy sample</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><span class="k">\(\hat x_0\)</span><span class="d">Tweedie estimate</span></div>
+      <div class="arrow">→</div>
+      <div class="node hl"><span class="k">\(\hat R_w(\hat x_0)\)</span><span class="d">intrinsic reward</span></div>
+      <div class="arrow">→</div>
+      <div class="node hl"><span class="k">\(\tilde x_0=\hat x_0+\beta\nabla\hat R_w\)</span><span class="d">reward correction</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><span class="k">\(x_{t-1}\)</span><span class="d">DDIM step</span></div>
+    </div>
+    <p class="pipe-note">The correction is applied only during the early denoising steps (the first 5 of 50).</p>
+
+    <div class="split even" style="align-items:start">
+      <div>
+        <p>At each corrected step, TILT proceeds as follows:</p>
+        <ol class="plain">
+          <li>Estimate \(\hat x_0\) with Tweedie's formula.</li>
+          <li>Evaluate the energy-based reward \(\hat R_w(\hat x_0)\) and its gradient.</li>
+          <li>Correct the estimate: <span class="nobr">\(\tilde x_0=\hat x_0+\beta\nabla_{\hat x_0}\hat R_w\).</span></li>
+          <li>Use \(\tilde x_0\) in place of \(\hat x_0\) in the next DDIM update.</li>
+        </ol>
+        <p>Rather than propagating the reward gradient through the Jacobian of the Tweedie estimate, TILT uses a simple Jacobian-free corrector in clean space. The procedure requires neither an external reward model nor fine-tuning.</p>
+        <details class="math">
+          <summary>Math details</summary>
+          <div class="body">
+            <p>We introduce a binary optimality variable <span class="nobr">\(O\),</span> such that samples with higher intrinsic reward are exponentially more likely to be optimal:</p>
+            \[p(O=1\mid x_0,C)\propto\exp\big(\beta R_w(x_0)\big),\qquad p(x_0\mid C,O=1)\propto p^\ast(x_0).\]
+            <p>Sampling from the reward-tilted distribution \(p^\ast\) is thus equivalent to posterior sampling conditioned on optimality. Reverse diffusion requires the posterior score at every diffusion time:</p>
+            \[\nabla_{x_t}\log p(x_t\mid C,O)=\underbrace{\nabla_{x_t}\log p(x_t\mid C)}_{\text{prior score}}+\underbrace{\nabla_{x_t}\log p(O\mid x_t,C)}_{\text{reward guidance}}.\]
+            <p>The reward-guidance term is generally intractable. Following posterior-guided diffusion, we approximate it using the Tweedie estimate of the posterior mean:</p>
+            \[\hat x_0=\frac{x_t-\sqrt{1-\bar\alpha_t}\,\epsilon_\theta(x_t,t\mid c)}{\sqrt{\bar\alpha_t}},\qquad p(O\mid x_t,C)\approx p(O\mid\hat x_0(x_t),C).\]
+          </div>
+        </details>
+      </div>
+      <div class="algo">
+        <div><b>Algorithm 1</b>: TILT sampling</div>
+        <div><b>Require:</b> model <span class="nobr">\(\epsilon_\theta\),</span> prompt <span class="nobr">\(C=\{c_i\}_{i=1}^K\),</span> steps <span class="nobr">\(N\),</span> stop index <span class="nobr">\(M\),</span> schedule <span class="nobr">\(\{t_n\}\),</span> reward strength \(\beta\)</div>
+        <div><span class="ln">1</span>\(x_T\sim\mathcal N(0,I)\)</div>
+        <div><span class="ln">2</span><b>for</b> \(n=N,\dots,M+1\) <b>do</b></div>
+        <div class="ind"><span class="ln">3</span>\(\hat x_0\leftarrow\big(x_{t_n}-\sqrt{1-\bar\alpha_{t_n}}\,\epsilon_\theta(x_{t_n},t_n\mid C)\big)/\sqrt{\bar\alpha_{t_n}}\)</div>
+        <div class="ind"><span class="ln">4</span>\(\hat R_t\leftarrow-\frac1K\sum_i w_i\,[E_C(\hat x_0)-E_{c_i}(\hat x_0)]\)</div>
+        <div class="ind"><span class="ln">5</span>\(\tilde x_0\leftarrow\hat x_0+\beta\nabla_{\hat x_0}\hat R_t\)</div>
+        <div class="ind"><span class="ln">6</span>\(x_{t_{n-1}}\leftarrow\mathrm{DDIM}\big(\tilde x_0;\ \epsilon_\theta(x_{t_n},t_n\mid C)\big)\)</div>
+        <div><span class="ln">7</span><b>end for</b></div>
+        <div><span class="ln">8</span><b>return</b> \(x_0\)</div>
+      </div>
+    </div>
+
+    <details class="panel">
+      <summary>Implementation details</summary>
+      <div class="body small">
+        <ul class="plain">
+          <li><b>Images.</b> SDXL, DDIM scheduler, 50 denoising steps, CFG scale 5.0.</li>
+          <li><b>Audio.</b> AudioLDM, sampling rate 16 kHz, DDIM, 50 steps, CFG scale 3.5.</li>
+          <li><b>Correction.</b> The first 5 denoising steps are corrected, with 2 latent correction steps per corrected timestep and 5 correction iterations at the initial timestep; the reward strength is <span class="nobr">\(\beta=0.2\).</span></li>
+          <li><b>Weights.</b> Adaptive weights <span class="nobr">\(w_i=\mathrm{softmax}\big(\mathbb{E}_{\tau,\epsilon}\|\epsilon-\epsilon_\theta(c_i,\tau)\|\big)\),</span> estimated with 4 shared pairs <span class="nobr">\((\epsilon,\tau)\);</span> this is the reduced-variance form of the Diffusion Classifier score.</li>
+          <li><b>Concepts.</b> Prompts are parsed into noun chunks with Stanza, and articles and adjectives are removed. For <i>“a black cat and a brown dog”</i>, \(c_1=\)“cat” and \(c_2=\)“dog”.</li>
+          <li><b>Cost.</b> Evaluating the reward and its gradient requires additional passes through the diffusion model, which makes the sampler more expensive than standard guidance.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= MAIN RESULTS ================= -->
+<section class="section" id="results">
+  <div class="wrap">
+    <span class="eyebrow">Main results</span>
+    <h2>Main Results</h2>
+    <p class="lead narrow" style="margin-left:0">TILT modifies only the inference procedure, without additional training or fine-tuning. Within each modality, all methods share the same pretrained model: SDXL for images and AudioLDM for audio.</p>
+
+    <h3>Text-to-Image Generation</h3>
+    <div class="narrow" style="margin-left:0">
+      <p>On GenEval, TILT outperforms all baselines on both T2V and HPSv3, with a notable gain in HPSv3, which aligns with human preference. It also outperforms CO3, which validates pure mode as a data-space reward over intermediate heuristic correctors. On T2I-CompBench, TILT matches or outperforms the baselines on most metrics and attains the best HPSv3 on all four subsets.</p>
+    </div>
+    <div class="tbl-center" style="max-width:560px;margin:0 auto">
+          <div class="tbl-wrap">
+            <table class="res">
+              <caption>GenEval (simple prompts)</caption>
+              <thead><tr><th>Method</th><th>T2V ↑</th><th>HPSv3 ↑</th></tr></thead>
+              <tbody>
+                <tr><td>CFG</td><td>0.3934</td><td>5.5029</td></tr>
+                <tr><td>CFG++</td><td>0.5073</td><td>5.9806</td></tr>
+                <tr><td>R2F</td><td>0.4799</td><td>5.8176</td></tr>
+                <tr><td>SuperDiff</td><td>0.1589</td><td>0.082</td></tr>
+                <tr><td>CO3</td><td>0.5014</td><td>4.3026</td></tr>
+                <tr><td>DoS</td><td>0.5025</td><td>5.5744</td></tr>
+                <tr class="ours"><td>TILT (Ours)</td><td class="best">0.5192</td><td class="best">6.1219</td></tr>
+              </tbody>
+            </table>
+          </div>
+    </div>
+    <p class="small muted narrow" style="margin-left:0">T2V measures text–image alignment and HPSv3 measures learned human preference; higher is better for both. Bold marks the best result in each column.</p>
+    <details class="panel">
+      <summary>T2I-CompBench results (color, shape, texture, complex)</summary>
+      <div class="body">
+        <div class="tbl-wrap">
+          <table class="res">
+            <caption>T2I-CompBench (open-world prompts)</caption>
+            <thead>
+              <tr class="grp"><th></th><th colspan="2">Color</th><th colspan="2">Shape</th><th colspan="2">Texture</th><th colspan="2">Complex</th></tr>
+              <tr><th>Method</th><th>T2V ↑</th><th>HPSv3 ↑</th><th>T2V ↑</th><th>HPSv3 ↑</th><th>T2V ↑</th><th>HPSv3 ↑</th><th>T2V ↑</th><th>HPSv3 ↑</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>CFG</td><td>0.5183</td><td>5.1216</td><td>0.3565</td><td>6.1377</td><td>0.5529</td><td>6.5021</td><td>0.6238</td><td>7.5702</td></tr>
+              <tr><td>CFG++</td><td>0.5668</td><td>5.7358</td><td>0.3839</td><td>6.9679</td><td>0.5839</td><td>7.1200</td><td>0.6307</td><td>8.1785</td></tr>
+              <tr><td>R2F</td><td>0.5328</td><td>5.5146</td><td>0.3452</td><td>6.5545</td><td>0.5573</td><td>6.7431</td><td>0.6234</td><td>8.0638</td></tr>
+              <tr><td>CO3</td><td class="best">0.5938</td><td>4.4736</td><td>0.3895</td><td>6.1982</td><td>0.4252</td><td>6.2801</td><td>0.6313</td><td>6.6193</td></tr>
+              <tr><td>DoS</td><td>0.5028</td><td>4.8979</td><td>0.3865</td><td>6.0388</td><td class="best">0.6199</td><td>6.4046</td><td class="best">0.6603</td><td>6.4046</td></tr>
+              <tr><td>SuperDiff</td><td>0.2420</td><td>−0.2098</td><td>0.1660</td><td>2.6294</td><td>0.2528</td><td>0.4163</td><td>0.3865</td><td>2.3976</td></tr>
+              <tr class="ours"><td>TILT (Ours)</td><td>0.5688</td><td class="best">5.8002</td><td class="best">0.4019</td><td class="best">7.0523</td><td>0.5932</td><td class="best">7.2136</td><td>0.6350</td><td class="best">8.2156</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <div class="key-result">
+      <span class="eyebrow">Key result</span>
+      <h3>An Intrinsic Reward That Works Across Domains</h3>
+      <p class="lead narrow" style="margin-left:0">TILT is computed from the base diffusion model alone and uses no external data, annotations, or auxiliary networks. Nevertheless, it is competitive with large externally trained reward models, and it transfers unchanged across modalities.</p>
+      <div class="split even" style="align-items:start">
+        <div>
+          <h4>Intrinsic Reward vs. CLIP (Images)</h4>
+          <p>FKS is a sequential Monte Carlo method that steers diffusion with an external CLIP reward: it runs 4 particles, scores them with CLIP at intermediate steps, and resamples the most promising ones. To isolate the effect of the reward, we keep the FKS sampler fixed and replace CLIP with our intrinsic reward.</p>
+          <p>FKS-TILT performs on par with FKS-CLIP and surpasses it on HPSv3. This comparison favors CLIP, which brings supervision from a large corpus of paired text and images.</p>
+          <div class="tbl-wrap">
+          <table class="res">
+            <thead><tr><th>Method (GenEval)</th><th>BLIP-VQA ↑</th><th>T2V ↑</th><th>HPSv3 ↑</th></tr></thead>
+            <tbody>
+              <tr><td>SDXL</td><td>0.339</td><td>0.483</td><td>5.50</td></tr>
+              <tr><td>FKS-CLIP <span class="muted small">(external)</span></td><td class="best">0.450</td><td class="best">0.563</td><td>5.89</td></tr>
+              <tr class="ours"><td>FKS-TILT <span class="small">(intrinsic)</span></td><td>0.446</td><td>0.530</td><td class="best">5.91</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+        <div>
+          <h4>Generalization to Audio</h4>
+          <p>Because TILT is defined entirely through the base model's own conditional distributions, it makes no assumption about the data modality. We therefore apply it unchanged to text-to-audio generation with AudioLDM.</p>
+          <p>AudioLDM-TILT improves the base model on every metric. In the SCORE framework, replacing CLAP with TILT remains competitive on KL and FD, and best-of-8 AudioLDM-TILT achieves a lower FAD than SCORE-CLAP.</p>
+          <div class="tbl-wrap">
+        <table class="res">
+          <caption>AudioCaps</caption>
+          <thead><tr><th>Method</th><th>CLAP ↑</th><th>FAD ↓</th><th>KL ↓</th><th>FD ↓</th></tr></thead>
+          <tbody>
+            <tr><td>AudioLDM</td><td>0.4508</td><td>4.9867</td><td>0.7782</td><td>3.0924</td></tr>
+            <tr class="ours"><td>AudioLDM-TILT</td><td>0.5350</td><td>3.6415</td><td>0.6213</td><td>2.7377</td></tr>
+            <tr class="ours"><td>AudioLDM-TILT (best of 8)</td><td>0.6110</td><td class="best">3.0848</td><td>0.6176</td><td>1.9624</td></tr>
+            <tr class="sep"><td>SCORE-CLAP (8 particles)</td><td class="best">0.6258</td><td>3.1874</td><td class="best">0.5852</td><td class="best">1.7321</td></tr>
+            <tr class="ours"><td>SCORE-TILT (8 particles)</td><td>0.5205</td><td>3.8210</td><td>0.5890</td><td>1.8640</td></tr>
+          </tbody>
+        </table>
+            <p class="small muted" style="margin:.4rem 0 0">The comparison favors the extrinsic reward, as CLAP is trained on external audio–text pairs.</p>
+          </div>
+        </div>
+      </div>
+      <p class="narrow" style="margin-left:0"><b>Takeaway.</b> A reward requiring no outside supervision is competitive with externally trained reward models. The base model already contains much of the signal needed to correct compositional failures, and TILT makes this signal usable without collecting data or training an external model.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUALITATIVE RESULTS ================= -->
+<section class="section" id="examples">
+  <div class="wrap">
+    <span class="eyebrow">Qualitative results</span>
+    <h2>Qualitative Comparisons</h2>
+
+    <h3>Text-to-Image</h3>
+    <p class="narrow" style="margin-left:0">All methods use the SDXL backbone and share the same random seed for each prompt. Most baselines either drop concepts or mix attributes between concepts, whereas TILT retains better fidelity, including on complex prompts with multiple concepts and relations. Select a prompt below.</p>
+    <div class="chips" id="qual-chips" role="group" aria-label="Select a prompt"></div>
+    <p class="viewer-prompt" id="qual-prompt"></p>
+    <div class="method-row" id="qual-row"></div>
+
+    <h3 class="subsec">Intrinsic Reward vs. External Reward</h3>
+    <figure style="max-width:640px;margin:0 auto">
+      <img loading="lazy" src="assets/method/fks_comparison.jpg" alt="SDXL, FKS-CLIP and FKS-TILT on two GenEval prompts">
+      <figcaption>Comparison with an extrinsic reward on GenEval. For FKS, the final sample is the best of \(K=4\) particles under the CLIP reward (FKS-CLIP) or under our reward (FKS-TILT).</figcaption>
+    </figure>
+
+    <h3 class="subsec">Text-to-Audio</h3>
+    <p class="narrow" style="margin-left:0">Samples from SCORE steered by the CLAP reward (SCORE-CLAP) and by our reward (SCORE-TILT), both on AudioLDM and from the same population of 8 particles. The mel spectrograms show that SCORE-TILT captures the prompted sound events better than SCORE-CLAP. Select a prompt below.</p>
+    <div class="chips" id="audio-chips" role="group" aria-label="Select an audio prompt"></div>
+    <div class="audio-view" id="audio-view"></div>
+
+  </div>
+</section>
+
+<!-- ================= BIBTEX ================= -->
+<section class="section" id="bib">
+  <div class="wrap">
+    <span class="eyebrow">Cite</span>
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" id="copy-bib" type="button">Copy</button>
+<pre id="bibtex">@misc{dutta2026tilt,
+  title         = {TILT: Model-Intrinsic Reward Alignment For Compositional Diffusion},
+  author        = {Debottam Dutta and Jianchong Chen and Jaehoon Hahm and Romit Roy Choudhury},
+  year          = {2026},
+  eprint        = {2607.21606},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2607.21606}
+}</pre>
+    </div>
+    <p class="small muted" style="margin-top:1.2rem">Related: <a href="https://debottam-dutta7.github.io/co3_web/">CO3: Steer Away From Mode Collisions (ICLR 2026)</a>: our earlier corrector method for compositional diffusion.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>TILT: Model-Intrinsic Reward Alignment for Compositional Diffusion</p>
+    <p><a href="#top">↑ Back to top</a></p>
+  </div>
+</footer>
+
+<script src="static/js/main.js?v=20261220h"></script>
+</body>
+</html>
