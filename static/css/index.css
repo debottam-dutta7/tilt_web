@@ -345,3 +345,4 @@ details.math>summary:hover,details.panel>summary:hover,details[open]>summary{col
 .hl{color:#9a5a2a;font-weight:700}
 .btn .btn-logo{width:18px;height:18px;border-radius:3px;display:block}
 .btn .ai{font-size:1.05rem;line-height:1}
+.venue-acc{font-size:1.05rem;color:var(--ink)}
