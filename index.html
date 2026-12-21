@@ -140,13 +140,17 @@
   <div class="wrap">
     <span class="eyebrow">Why it works</span>
     <h2>Pure-Mode Reward and Concept Synergy</h2>
-    <p class="lead narrow" style="margin-left:0">Proposition 1 explains why the alignment objective emphasizes pure modes, in which all concepts act in synergy. For a fixed prompt <span class="nobr">\(C\),</span> Bayes' rule gives, up to a constant independent of <span class="nobr">\(x_0\),</span></p>
+    <p class="lead narrow" style="margin-left:0">Formulating &ldquo;pure mode&rdquo; as a reward alignment problem:</p>
+    <div class="eq-wide">\[p^\ast=\arg\max_p\;\mathbb{E}_{x_0\sim p}\!\Biggl[\underbrace{\log\frac{p_\theta(x_0\mid C)}{\prod_{i=1}^{K}p_\theta(x_0\mid c_i)^{w_i}}}_{R_w(x_0)}\Biggr]\quad\text{s.t.}\quad D_{\mathrm{KL}}\!\left(p\,\|\,p_\theta(\cdot\mid C)\right)&lt;\epsilon.\]</div>
+    <div class="eq-stack">\[\begin{aligned}p^\ast&=\arg\max_p\;\mathbb{E}_{x_0\sim p}\!\left[R_w(x_0)\right]\\\text{s.t.}\quad&D_{\mathrm{KL}}\!\left(p\,\|\,p_\theta(\cdot\mid C)\right)&lt;\epsilon,\\R_w(x_0)&:=\log\frac{p_\theta(x_0\mid C)}{\prod_{i=1}^{K}p_\theta(x_0\mid c_i)^{w_i}}.\end{aligned}\]</div>
+    <p class="narrow" style="margin-left:0">Here, \(w_i&gt;0\) and \(\sum_i w_i=1\).</p>
+    <p class="narrow" style="margin-left:0">The following decomposition explains why this objective favors pure modes, in which all concepts act in synergy. For a fixed prompt <span class="nobr">\(C\),</span> Bayes' rule gives, up to a constant independent of <span class="nobr">\(x_0\),</span></p>
     <div class="eq-wide">\[R_w(x_0)=\underbrace{\log\frac{p_\theta(C\mid x_0)}{\prod_i p_\theta(c_i\mid x_0)}}_{\textbf{synergy}\ \iota_C(x_0)}\;+\;\underbrace{\sum_i(1-w_i)\log p_\theta(c_i\mid x_0)}_{\textbf{presence}\ \pi_w(x_0)}\;+\;\text{const}\]</div>
     <div class="eq-stack">\[\begin{aligned}R_w(x_0)&=\underbrace{\log\frac{p_\theta(C\mid x_0)}{\prod_i p_\theta(c_i\mid x_0)}}_{\textbf{synergy}\ \iota_C(x_0)}\\&\quad+\underbrace{\sum_i(1-w_i)\log p_\theta(c_i\mid x_0)}_{\textbf{presence}\ \pi_w(x_0)}+\text{const}\end{aligned}\]</div>
     <div class="pills">
       <div class="pill">
         <h3>Synergy</h3>
-        <p>\(\iota_C\) is the pointwise conditional total correlation (pcTC), the per-sample analogue of conditional total correlation. For <span class="nobr">\(K=2\),</span> it equals the pointwise mutual information between \(c_1\) and \(c_2\) given <span class="nobr">\(x_0\).</span> It is high when the model's posterior at \(x_0\) explains the concepts jointly, and vanishes when the posterior factorizes over concepts.</p>
+        <p>\(\iota_C\) is the pointwise <b>conditional total correlation</b> (pcTC), the per-sample analogue of conditional total correlation. For <span class="nobr">\(K=2\),</span> it equals the <b>pointwise mutual information</b> between \(c_1\) and \(c_2\) given <span class="nobr">\(x_0\).</span> It is high when the model's posterior at \(x_0\) explains the concepts jointly, and vanishes when the posterior factorizes over concepts.</p>
       </div>
       <div class="pill">
         <h3>Presence</h3>
@@ -170,28 +174,12 @@
 <section class="section" id="reward">
   <div class="wrap">
     <span class="eyebrow">Intrinsic reward</span>
-    <h2>From Pure Modes to a Model-Intrinsic Reward</h2>
+    <h2>Approximations and Connection to Diffusion Classifier Identity</h2>
     <p class="question">How should intermediate generation be steered so that the denoised samples at \(t=0\) are drawn from the pure modes?</p>
     <p class="answer">Starting with &ldquo;pure modes&rdquo; as a <b>terminal reward</b>, TILT derives an approximate reward and the intermediate directions that steer the sampler toward future pure modes.</p>
-
-    <div class="pills" style="margin-top:1.6rem">
+    <div class="narrow" style="margin-left:0;margin-top:1.6rem">
       <div class="pill">
-        <h3>1. Pure Mode as an Intrinsic Reward</h3>
-        <p>Rather than defining a heuristic corrector, TILT poses pure-mode sampling as a test-time reward alignment problem at <span class="nobr">\(t=0\).</span> The reward is defined intrinsically by the pretrained model, and the KL constraint keeps the aligned distribution close to it.</p>
-        <details class="math">
-          <summary>Math details</summary>
-          <div class="body">
-            <p>The model-intrinsic reward is</p>
-            \[R_w(x_0)=\log\frac{p_\theta(x_0\mid C)}{\prod_{i=1}^{K}p_\theta(x_0\mid c_i)^{w_i}},\qquad w_i\in\mathbb{R}^+,\ \textstyle\sum_i w_i=1.\]
-            <p>and pure-mode sampling becomes the KL-regularized alignment problem</p>
-            \[p^\ast=\arg\max_{p}\ \mathbb{E}_{x_0\sim p}\big[R_w(x_0)\big]\ \ \text{s.t.}\ \ D_{\mathrm{KL}}\big(p\,\|\,p_\theta(\cdot\mid C)\big)\lt\epsilon.\]
-            <p>which admits the closed-form, reward-tilted solution</p>
-            \[p^\ast(x_0)=\tfrac{1}{Z}\,p_\theta(x_0\mid C)\,\exp\!\big(\beta R_w(x_0)\big).\]
-          </div>
-        </details>
-      </div>
-      <div class="pill">
-        <h3>2. Approximating the Intrinsic Reward</h3>
+        <h3>Approximating the Intrinsic Reward</h3>
         <p>Evaluating the reward directly requires terminal likelihoods that a diffusion model does not provide. Our key observation is that the reward is a ratio of likelihoods: under the variational approximation of the diffusion likelihood, the intractable terms cancel, and the reward reduces to a contrast of denoising errors.</p>
         \[\hat R_w(x_0)=-\frac1K\sum_{i=1}^K w_i\big[E_C(x_0)-E_{c_i}(x_0)\big]\]
         <p>Here \(E_c\) is the <b class="hl">Diffusion Classifier</b> energy, the expected denoising error of the model under condition \(c\). This is the reward evaluated at every corrected step of the algorithm.</p>
