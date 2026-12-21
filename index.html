@@ -76,15 +76,15 @@
     <span class="eyebrow">Motivation</span>
     <h2>Mode Collision: A Major Cause of Compositional Failures in Diffusion</h2>
     <div class="narrow" style="margin-left:0">
-      <p class="lead">Diffusion models often fail on prompts with more than one concept. Some concepts dominate the sample, and the others are missing. This failure is <b>concept dominance</b>.</p>
-      <p>Prior work explains concept dominance with <b>mode collision</b>: some modes of \(p(x\mid C)\) collide with the modes of a single concept <span class="nobr">\(p(x\mid c_i)\).</span> If the denoising trajectory arrives in such a mode, one concept dominates the sample.</p>
+      <p class="lead">When a prompt combines multiple concepts, diffusion models often produce samples in which some concepts dominate while others are missing or weakly represented. Known as <b>concept dominance</b>, this failure prevents samples from fully reflecting the prompt.</p>
+      <p>Prior work attributes these failures to <b>mode collision</b>, where modes of the joint distribution \(p(x\mid C)\) overlap with those of a single-concept distribution <span class="nobr">\(p(x\mid c_i)\).</span> This motivates a distinction between two types of modes:</p>
       <ul class="plain">
-        <li><b class="c-overlap">Collision modes.</b> Modes of \(p(x\mid C)\) that collide with one concept. Their samples show only that concept.</li>
-        <li><b class="c-pure">Pure modes.</b> Collision-free modes of <span class="nobr">\(p(x\mid C)\).</span> Samples from these modes show all the concepts together.</li>
+        <li><b class="c-overlap">Collision modes.</b> These overlapping modes produce samples dominated by an individual concept, leaving others missing or weakly represented.</li>
+        <li><b class="c-pure">Pure modes.</b> These collision-free modes capture the concepts jointly, producing samples that reflect their intended composition.</li>
       </ul>
-      <p>To avoid mode collision, we divide the joint distribution by the single-concept distributions:</p>
+      <p>To favor pure modes, we divide the joint distribution by the product of the single-concept distributions:</p>
       \[\tilde p(x_0\mid C)\;\propto\;\frac{p_\theta(x_0\mid C)}{\prod_{i=1}^{K} p_\theta(x_0\mid c_i)}\]
-      <p>This target suppresses the collision modes, where one \(p_\theta(x\mid c_i)\) is large, and keeps the regions where all the concepts support the joint. The target is in data space, at <span class="nobr">\(x_0\).</span></p>
+      <p>This ratio down-weights regions dominated by a single concept while favoring modes that capture the concepts together. We define this target in data space, at \(x_0\), so that generation aims for final samples that reflect the full prompt.</p>
     </div>
   </div>
 </section>
